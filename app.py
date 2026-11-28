@@ -14,8 +14,9 @@ import streamlit as st
 
 from src.agent import DEFAULT_NIM_MODEL, SpamExplanationAgent
 from src.constants import CAPITAL_RUN_COLS, FEATURE_COLUMNS, TARGET_COLUMN
+from src.predict import load_model_bundle
 from src.preprocessing import DEFAULT_DATA_CSV, load_clean_dataset
-from src.train import BEST_MODEL_PATH, EVAL_RESULTS_PATH
+from src.train import BEST_MODEL_PATH, EVAL_RESULTS_PATH, train_and_evaluate
 
 SAMPLE_SPAM = """Subject: URGENT!! CLAIM YOUR FREE $5,000 CASH PRIZE NOW!!!
 
@@ -45,6 +46,24 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide",
 )
+
+
+@st.cache_resource
+def ensure_models_ready() -> None:
+    """Ensure trained model artifacts exist and load cleanly; train if missing or incompatible."""
+    needs_training = not (BEST_MODEL_PATH.exists() and EVAL_RESULTS_PATH.exists())
+    if not needs_training:
+        try:
+            load_model_bundle(str(BEST_MODEL_PATH))
+        except Exception:
+            load_model_bundle.cache_clear()
+            needs_training = True
+
+    if needs_training:
+        with st.spinner("Trained model not found or incompatible. Training ML models (first launch)..."):
+            train_and_evaluate(save_figures=False)
+        load_model_bundle.cache_clear()
+        load_eval_results.clear()
 
 
 @st.cache_data
@@ -504,6 +523,7 @@ def render_tab_eda() -> None:
 
 
 def main() -> None:
+    ensure_models_ready()
     eval_results = load_eval_results()
     api_key, nim_model = render_sidebar(eval_results)
 

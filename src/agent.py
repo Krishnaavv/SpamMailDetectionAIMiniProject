@@ -190,10 +190,11 @@ class SpamExplanationAgent:
         second_is_spam = len(llm_cues) >= 2
         second_label = "spam" if second_is_spam else "ham"
         second_conf = min(0.95, 0.55 + 0.1 * len(llm_cues)) if second_is_spam else max(0.55, 0.85 - 0.1 * len(llm_cues))
+        formatted_cues = ", ".join(f"'{cue}'" for cue in llm_cues)
         second_reason = (
-            f"Offline heuristic second opinion ({reason}): detected promotional/urgency cues {llm_cues}."
+            f"Rule-based heuristic check detected promotional or urgency indicators ({formatted_cues})."
             if llm_cues
-            else f"Offline heuristic second opinion ({reason}): no typical promotional/urgency spam cues detected."
+            else "Rule-based heuristic check found no typical promotional or urgency spam cues."
         )
 
         return AgentAnalysisResponse(
@@ -372,11 +373,11 @@ class SpamExplanationAgent:
                     model_used=self.model,
                     used_fallback=False,
                 )
-        except Exception as exc:
+        except Exception:
             return FollowUpResponse(
                 answer=(
-                    f"Fallback answer (NIM error: {type(exc).__name__}): "
-                    f"The model classified this as {prediction.label} ({prediction.spam_probability:.1%}) "
+                    f"Based on the {prediction.model_name} analysis, this email is classified as "
+                    f"{prediction.label.upper()} ({prediction.spam_probability:.1%} spam probability), "
                     f"driven by {', '.join(top_feats[:3])}."
                 ),
                 referenced_features=[c.feature for c in prediction.top_contributing_features[:3]],

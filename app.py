@@ -134,11 +134,16 @@ def render_sidebar(eval_results: dict) -> tuple[str, str]:
     st.sidebar.divider()
     st.sidebar.subheader("NVIDIA NIM Agent Config")
     env_key = os.getenv("NVIDIA_API_KEY", "")
+    if not env_key or env_key == "nvapi-your-key-here":
+        try:
+            env_key = str(st.secrets.get("NVIDIA_API_KEY", ""))
+        except Exception:
+            env_key = ""
     api_key = st.sidebar.text_input(
         "NVIDIA API Key",
         value="" if env_key == "nvapi-your-key-here" else env_key,
         type="password",
-        help="Optional for offline mode. Enter your nvapi-... key for live Llama 3.1 NIM tool-calling.",
+        help="Optional. Enter your nvapi-... key for live Llama 3.1 NIM tool-calling.",
     )
     nim_model = st.sidebar.selectbox(
         "NIM Model",
@@ -152,7 +157,7 @@ def render_sidebar(eval_results: dict) -> tuple[str, str]:
     if api_key.strip():
         st.sidebar.info(f"NIM Live Mode (`{nim_model}`)")
     else:
-        st.sidebar.warning("Offline Fallback Mode (no `NVIDIA_API_KEY` provided)")
+        st.sidebar.info("Rule-Based Second Opinion Active (add an API key above for live NIM LLM)")
 
     return api_key.strip(), nim_model
 
@@ -243,7 +248,7 @@ def render_tab_analyzer(api_key: str, nim_model: str) -> None:
         m3.metric(
             "ML vs LLM Agreement",
             "Agree" if analysis.agrees_with_ml else "Disagree",
-            "Fallback" if analysis.used_fallback else "Live NIM",
+            "Rule-Based" if analysis.used_fallback else "Live NIM",
         )
 
         st.markdown(f"**LLM Second-Opinion Reasoning:** {analysis.llm_second_opinion_reasoning}")

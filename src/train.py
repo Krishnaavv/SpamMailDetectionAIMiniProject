@@ -14,8 +14,10 @@ from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
     confusion_matrix,
     f1_score,
+    precision_recall_curve,
     precision_score,
     recall_score,
     roc_auc_score,
@@ -243,9 +245,26 @@ def train_and_evaluate(
         y_pred = best_pipe.predict(X_test)
         y_prob = best_pipe.predict_proba(X_test)[:, 1]
         fpr, tpr, _ = roc_curve(y_test, y_prob)
+        pr_prec, pr_rec, _ = precision_recall_curve(y_test, y_prob)
+        pr_auc = average_precision_score(y_test, y_prob)
         cm = confusion_matrix(y_test, y_pred)
 
-        # Subsample ROC points cleanly for JSON storage while preserving full shape
+        threshold_sweep = []
+        for thr in np.round(np.arange(0.10, 0.96, 0.05), 2):
+            y_thr = (y_prob >= thr).astype(int)
+            cm_thr = confusion_matrix(y_test, y_thr)
+            threshold_sweep.append(
+                {
+                    "threshold": float(thr),
+                    "precision": round(float(precision_score(y_test, y_thr, zero_division=0)), 4),
+                    "recall": round(float(recall_score(y_test, y_thr, zero_division=0)), 4),
+                    "f1": round(float(f1_score(y_test, y_thr, zero_division=0)), 4),
+                    "false_positives": int(cm_thr[0][1]),
+                    "false_negatives": int(cm_thr[1][0]),
+                }
+            )
+
+        # Subsample ROC/PR points cleanly for JSON storage while preserving full shape
         results.append(
             {
                 "model": name,
@@ -258,9 +277,13 @@ def train_and_evaluate(
                 "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
                 "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
                 "roc_auc": round(float(roc_auc_score(y_test, y_prob)), 4),
+                "pr_auc": round(float(pr_auc), 4),
                 "confusion_matrix": cm.tolist(),
                 "roc_fpr": [round(float(x), 5) for x in fpr],
                 "roc_tpr": [round(float(x), 5) for x in tpr],
+                "pr_precision": [round(float(x), 5) for x in pr_prec],
+                "pr_recall": [round(float(x), 5) for x in pr_rec],
+                "threshold_sweep": threshold_sweep,
             }
         )
 

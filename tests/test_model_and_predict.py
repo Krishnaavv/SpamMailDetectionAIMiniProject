@@ -77,3 +77,16 @@ def test_saved_model_exceeds_minimum_f1_and_precision_on_test_set():
     with open(EVAL_RESULTS_PATH, "r", encoding="utf-8") as f:
         eval_data = json.load(f)
     assert len(eval_data["models"]) == 7
+
+
+def test_threshold_controls_spam_decision_and_tree_contributions():
+    borderline_email = "Free report on technology conference in 1999."
+    low_thresh = predict_email(borderline_email, threshold=0.05)
+    high_thresh = predict_email(borderline_email, threshold=0.99)
+
+    assert low_thresh.is_spam is True
+    assert low_thresh.threshold == 0.05
+    assert high_thresh.is_spam is False
+    assert high_thresh.threshold == 0.99
+    assert low_thresh.spam_probability == high_thresh.spam_probability
+    assert len(low_thresh.top_contributing_features) > 0

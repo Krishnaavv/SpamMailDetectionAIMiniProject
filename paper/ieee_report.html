@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Agentic Spam Email Detection System Using Classical Machine Learning and LLM-Based Explanation via NVIDIA NIM</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.65in 0.6in 0.75in 0.6in;
+    }
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10pt;
+      line-height: 1.32;
+      color: #111111;
+      max-width: 8.5in;
+      margin: 0 auto;
+      padding: 0.5in;
+      background: #ffffff;
+    }
+    @media print {
+      body { padding: 0; max-width: none; }
+      .no-print { display: none; }
+    }
+    .no-print {
+      background: #eef6fa;
+      border: 1px solid #2e86ab;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-family: Arial, sans-serif;
+      font-size: 9.5pt;
+      border-radius: 6px;
+    }
+    .paper-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .paper-title {
+      font-size: 20pt;
+      font-weight: normal;
+      line-height: 1.2;
+      margin: 0 0 10px 0;
+    }
+    .paper-authors {
+      font-size: 11pt;
+      margin-bottom: 4px;
+    }
+    .paper-affiliation {
+      font-size: 9.5pt;
+      font-style: italic;
+      color: #333333;
+    }
+    .two-col {
+      column-count: 2;
+      column-gap: 0.24in;
+      text-align: justify;
+    }
+    .span-all {
+      column-span: all;
+      margin: 12px 0;
+    }
+    .abstract-block {
+      margin-bottom: 8px;
+    }
+    .abstract-label, .keywords-label {
+      font-weight: bold;
+      font-style: italic;
+    }
+    h2 {
+      font-size: 10.5pt;
+      font-weight: normal;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.4px;
+      margin: 12px 0 6px 0;
+      break-after: avoid;
+    }
+    h3 {
+      font-size: 10pt;
+      font-weight: normal;
+      font-style: italic;
+      margin: 8px 0 4px 0;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 6px 0;
+      text-indent: 1.2em;
+    }
+    p.no-indent {
+      text-indent: 0;
+    }
+    ol, ul {
+      margin: 4px 0 8px 0;
+      padding-left: 1.4em;
+    }
+    li {
+      margin-bottom: 3px;
+    }
+    code, .mono {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8.8pt;
+    }
+    figure {
+      margin: 10px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #e5e5e5;
+    }
+    figcaption {
+      font-size: 8.5pt;
+      text-align: left;
+      margin-top: 4px;
+      line-height: 1.25;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px 0;
+      font-size: 8.5pt;
+      break-inside: avoid;
+    }
+    caption {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    th, td {
+      padding: 4px 6px;
+      text-align: center;
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+    thead tr {
+      border-top: 1.5px solid #000;
+      border-bottom: 1px solid #000;
+    }
+    tbody tr:last-child {
+      border-bottom: 1.5px solid #000;
+    }
+    .equation {
+      text-align: center;
+      margin: 8px 0;
+      font-style: italic;
+      font-size: 9.5pt;
+    }
+    .references {
+      font-size: 8.5pt;
+      line-height: 1.25;
+      padding-left: 0;
+      list-style: none;
+    }
+    .references li {
+      margin-bottom: 4px;
+      text-indent: -1.6em;
+      padding-left: 1.6em;
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <strong>IEEE Two-Column Report (Print-Ready):</strong> Open this file in Chrome/Edge and press <code>Ctrl+P</code> &rarr; <strong>Save as PDF</strong> (disable headers/footers for a clean IEEE conference layout). LaTeX source is also available in <code>paper/main.tex</code>.
+  </div>
+
+  <div class="paper-header">
+    <h1 class="paper-title">An Agentic Spam Email Detection System Using Classical Machine Learning and LLM-Based Explanation via NVIDIA NIM</h1>
+    <div class="paper-authors"><strong>Krishna J. Vadaria</strong></div>
+    <div class="paper-affiliation">Enrollment No. 92400103318<br/>Department of Computer Engineering<br/>Marwadi University, Rajkot, Gujarat, India</div>
+  </div>
+
+  <div class="two-col">
+    <div class="abstract-block">
+      <p class="no-indent"><span class="abstract-label">Abstract&mdash;</span>Classical supervised machine learning classifiers achieve high accuracy on numerical email feature corpora such as the UCI Spambase dataset, yet standalone tabular predictors cannot directly ingest raw email text without an aligned feature-engineering layer and lack natural-language interpretability. Conversely, large language models (LLMs) excel at semantic reasoning and user-facing explanation, but incur higher inference latency and lack calibrated statistical grounding over historical feature distributions. We present a hybrid agentic spam email detection system combining classical machine learning with NVIDIA NIM-hosted LLMs (<span class="mono">meta/llama-3.1-8b-instruct</span>). First, we resolve provenance and header discrepancies in the dataset, correctly attributing it to the 1999 UCI Spambase corpus (4,601 instances, 57 features), distinguishing <span class="mono">char_freq_(</span> from <span class="mono">char_freq_[</span>, and removing 391 duplicate rows prior to stratified splitting to prevent data leakage. Across seven tuned classical classifiers evaluated via 5-fold stratified <span class="mono">GridSearchCV</span>, Random Forest achieves the highest test F1-score (0.9254), ROC-AUC (0.9888), and spam precision (0.9281), limiting false positives to 24 out of 506 legitimate emails. Second, we implement a raw-text-to-57-feature extractor paired with strict Pydantic v2 validation and a 26-test Pytest suite. Third, we integrate an NVIDIA NIM tool-calling agent equipped with <span class="mono">classify_email</span> and <span class="mono">explain_prediction</span> tools that produces schema-validated plain-English verdicts, provides an independent LLM second opinion, and answers interactive follow-up questions in a three-tab Streamlit application.</p>
+    </div>
+
+    <p class="no-indent"><span class="keywords-label">Index Terms&mdash;</span>Spam detection, UCI Spambase, Random Forest, explainable AI, NVIDIA NIM, LLM agents, Pydantic.</p>
+
+    <h2>I. Introduction</h2>
+    <p class="no-indent">Unsolicited commercial email (spam) remains a primary vector for phishing, financial fraud, and operational inbox overload. In production email filtering, classification errors carry asymmetric costs: a false negative (missed spam) is a minor nuisance, whereas a false positive (a legitimate email routed to spam) can result in missed business correspondence, lost bills, or critical notifications. Consequently, spam detection systems must prioritize <i>spam precision</i> alongside strong overall F1-score while offering transparent explanations for why a message was flagged.</p>
+    <p>Classical machine learning classifiers trained on tabular email statistics provide fast, deterministic, and well-calibrated decisions. However, deploying a classifier trained on the UCI Spambase dataset [1] for real-world emails presents two practical challenges: (i) the dataset stores 57 pre-computed numerical ratios rather than raw text, requiring an exact text-to-feature extractor at inference time, and (ii) a scalar probability alone does not give users actionable insight or support interactive follow-up questions.</p>
+    <p>To bridge these gaps, we design and implement a validated, agent-powered spam detection system with four key contributions:</p>
+    <ol>
+      <li><b>Dataset Attribution and Header Correction:</b> We verify corpus provenance as UCI Spambase (Hewlett-Packard Labs, 1999) [1] rather than SpamAssassin, enforce the canonical 57-feature header distinguishing <span class="mono">char_freq_(</span> and <span class="mono">char_freq_[</span>, and drop 391 duplicate rows before splitting.</li>
+      <li><b>Aligned Raw-Text Feature Extractor:</b> We implement the exact UCI Spambase word-frequency, character-frequency, and capital-run-length formulas so arbitrary pasted emails map cleanly onto the trained feature space.</li>
+      <li><b>Precision-Focused Multi-Model Benchmarking:</b> We benchmark seven classifiers via 5-fold stratified <span class="mono">GridSearchCV</span> with <span class="mono">log1p</span> skew correction and <span class="mono">StandardScaler</span>.</li>
+      <li><b>NVIDIA NIM Agentic Explanation Layer:</b> We wrap the best model in a Pydantic-validated tool-calling agent that emits plain-English verdicts, an independent LLM second opinion for ML-vs-LLM comparison, and interactive Q&amp;A in a three-tab Streamlit interface.</li>
+    </ol>
+
+    <h2>II. Related Work</h2>
+    <p class="no-indent">Classical email spam filtering has been widely studied across probabilistic, linear, instance-based, and ensemble algorithms [5], [6]. While Naive Bayes models are historically popular baselines due to fast training and high recall, independence assumptions often degrade precision when correlated promotional tokens co-occur. Tree ensembles such as Random Forest [2] and Gradient Boosting [3] capture nonlinear interactions and feature thresholds without parametric distributional assumptions.</p>
+    <p>In parallel, tool-augmented LLMs such as ReAct [8] and Llama 3.1 [7] allow language models to query external predictors via structured function calling. Grounding an LLM agent in deterministic ML probabilities and local feature attributions mitigates hallucination while preserving natural-language interpretability.</p>
+
+    <h2>III. Dataset &amp; Preprocessing</h2>
+    <h3>A. Provenance and Schema Resolution</h3>
+    <p class="no-indent">Although informal lab notes occasionally mislabel this dataset as SpamAssassin, domain-specific features&mdash;most notably <span class="mono">word_freq_george</span> (researcher George Forman), <span class="mono">word_freq_hp</span>, <span class="mono">word_freq_hpl</span>, <span class="mono">word_freq_650</span> (Palo Alto area code), and <span class="mono">word_freq_1999</span>&mdash;confirm that the dataset is the <b>UCI Spambase</b> corpus compiled at Hewlett-Packard Labs in 1999 [1]. Furthermore, informal README summaries often duplicate <span class="mono">char_freq_openbracket</span> and list 56 columns instead of 57. Using the official <span class="mono">spambase.names</span> specification, we assign the exact 57 canonical features (48 word frequencies, 6 character frequencies: <span class="mono">;</span>, <span class="mono">(</span>, <span class="mono">[</span>, <span class="mono">!</span>, <span class="mono">$</span>, <span class="mono">#</span>, and 3 capital-run-length statistics) plus the binary <span class="mono">spam</span> target.</p>
+
+    <h3>B. Exploratory Data Analysis and Deduplication</h3>
+    <p class="no-indent">The raw corpus contains 4,601 rows with 0 missing values: 1,813 spam (39.40%) and 2,788 ham (60.60%). Duplicate auditing reveals <b>391 exact duplicate rows</b>. Removing duplicates prior to train/test partitioning prevents data leakage and yields <b>4,210 unique instances</b>: 1,679 spam (39.88%) and 2,531 ham (60.12%).</p>
+
+    <figure>
+      <img src="figures/eda_overview.png" alt="EDA Overview" />
+      <figcaption>Fig. 1. Deduplicated class distribution (left) and mean values of top separating features across ham and spam classes (right).</figcaption>
+    </figure>
+
+    <figure>
+      <img src="figures/capital_run_boxplots.png" alt="Capital Run Boxplots" />
+      <figcaption>Fig. 2. Box plots of log(1+x)-transformed capital-run-length features comparing ham and spam emails.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="figures/correlation_heatmap.png" alt="Correlation Heatmap" />
+      <figcaption>Fig. 3. Pearson correlation heatmap of the top 12 features most strongly correlated with the <span class="mono">spam</span> target.</figcaption>
+    </figure>
+
+    <p>Figs. 1&ndash;3 illustrate strong class separation in <span class="mono">char_freq_$</span>, <span class="mono">char_freq_!</span>, <span class="mono">word_freq_free</span>, <span class="mono">word_freq_remove</span>, and all three capital-run-length attributes, alongside heavy right-skewness in raw capital counts.</p>
+
+    <h3>C. Transformations and Stratified Splitting</h3>
+    <p class="no-indent">All preprocessing is encapsulated in a scikit-learn [4] <span class="mono">Pipeline</span> to prevent test-set leakage:</p>
+    <ol>
+      <li><b>Logarithmic Transform:</b> log(1+x) applied selectively to <span class="mono">capital_run_length_average</span>, <span class="mono">capital_run_length_longest</span>, and <span class="mono">capital_run_length_total</span>.</li>
+      <li><b>Standardization:</b> <span class="mono">StandardScaler</span> applied for Logistic Regression, Gaussian Naive Bayes, and K-Nearest Neighbors; Multinomial Naive Bayes consumes the non-negative transformed features directly.</li>
+      <li><b>Stratified Split:</b> An 80/20 split (<span class="mono">stratify=y</span>, <span class="mono">random_state=42</span>) yields 3,368 training emails (1,343 spam) and 842 test emails (336 spam).</li>
+    </ol>
+
+    <h2>IV. Methodology</h2>
+    <h3>A. System Architecture</h3>
+    <p class="no-indent">Fig. 4 illustrates the end-to-end pipeline connecting raw email input, validated feature extraction, classical ML classification, and NVIDIA NIM tool-calling explanation.</p>
+
+    <figure class="span-all">
+      <img src="figures/system_architecture.png" alt="System Architecture" />
+      <figcaption>Fig. 4. End-to-end hybrid architecture combining the 57-feature extractor, Pydantic v2 validation, Random Forest classifier, and NVIDIA NIM explanation agent.</figcaption>
+    </figure>
+
+    <h3>B. Model Selection and Hyperparameter Tuning</h3>
+    <p class="no-indent">We compare seven classifiers: Logistic Regression, Decision Tree, Gaussian Naive Bayes, Multinomial Naive Bayes, K-Nearest Neighbors, Random Forest, and Gradient Boosting. Each is tuned via 5-fold stratified <span class="mono">GridSearchCV</span> refitting on F1-score while tracking accuracy, spam precision, recall, F1, ROC-AUC, and confusion matrices. We emphasize <b>spam precision</b> to minimize false positives on legitimate messages.</p>
+
+    <h3>C. Raw-Text Feature Extractor and Pydantic Engineering</h3>
+    <p class="no-indent">To classify arbitrary pasted emails, <span class="mono">src/features.py</span> computes the exact Spambase formulas:</p>
+    <div class="equation">
+      word_freq<sub>w</sub> = 100 &times; count(w) / N<sub>words</sub>, &nbsp;&nbsp;
+      char_freq<sub>c</sub> = 100 &times; count(c) / N<sub>chars</sub> &nbsp;&nbsp; (1)
+    </div>
+    <p class="no-indent">where words are contiguous alphanumeric sequences (<span class="mono">[a-zA-Z0-9]+</span>) matched case-insensitively, and capital runs are uninterrupted uppercase sequences (<span class="mono">[A-Z]+</span>) summarized by average, longest, and total lengths. Strict Pydantic v2 schemas (<span class="mono">EmailInput</span>, <span class="mono">SpambaseFeatures</span>, <span class="mono">PredictionResult</span>, <span class="mono">AgentAnalysisResponse</span>, <span class="mono">FollowUpResponse</span>) enforce finite, non-negative bounds and reject malformed inputs, verified by a 26-test Pytest suite.</p>
+
+    <h3>D. NVIDIA NIM Tool-Calling Agent</h3>
+    <p class="no-indent">The agent uses <span class="mono">meta/llama-3.1-8b-instruct</span> via NVIDIA NIM&rsquo;s OpenAI-compatible API with two function tools:</p>
+    <ul>
+      <li><span class="mono">classify_email(email_text)</span>: executes the Pydantic-validated extractor and Random Forest classifier.</li>
+      <li><span class="mono">explain_prediction(email_text, top_k)</span>: computes signed local feature contributions weighted by Random Forest Gini importance and standardized deviation from class midpoints.</li>
+    </ul>
+    <p>The agent synthesizes a plain-English verdict, generates an independent semantic <i>LLM second opinion</i> (label, confidence, reasoning), records ML-vs-LLM agreement, and supports interactive follow-up Q&amp;A (with an automatic deterministic fallback when no API key is present).</p>
+
+    <h2>V. Experimental Results</h2>
+    <h3>A. Quantitative Model Comparison</h3>
+    <p class="no-indent">Table I presents 5-fold CV and held-out test set metrics across all seven tuned classifiers. <b>Random Forest</b> achieves the best overall performance on the 842-email test set with <b>94.06% accuracy</b>, <b>0.9281 spam precision</b>, <b>0.9226 recall</b>, <b>0.9254 F1</b>, and <b>0.9888 ROC-AUC</b>, closely followed by Gradient Boosting (F1 = 0.9238, AUC = 0.9856) and Logistic Regression (F1 = 0.9222, precision = 0.9277).</p>
+
+    <div class="span-all">
+      <table>
+        <caption>Table I: 5-Fold Cross-Validation and Stratified Test Set Performance (842 Test Emails)</caption>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>CV F1</th>
+            <th>Accuracy</th>
+            <th>Spam Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Random Forest</b></td>
+            <td><b>0.9342</b></td>
+            <td><b>0.9406</b></td>
+            <td><b>0.9281</b></td>
+            <td>0.9226</td>
+            <td><b>0.9254</b></td>
+            <td><b>0.9888</b></td>
+          </tr>
+          <tr>
+            <td>Gradient Boosting</td>
+            <td>0.9336</td>
+            <td>0.9394</td>
+            <td>0.9279</td>
+            <td>0.9196</td>
+            <td>0.9238</td>
+            <td>0.9856</td>
+          </tr>
+          <tr>
+            <td>Logistic Regression</td>
+            <td>0.9080</td>
+            <td>0.9382</td>
+            <td>0.9277</td>
+            <td>0.9167</td>
+            <td>0.9222</td>
+            <td>0.9764</td>
+          </tr>
+          <tr>
+            <td>K-Nearest Neighbors</td>
+            <td>0.8955</td>
+            <td>0.9181</td>
+            <td>0.9108</td>
+            <td>0.8810</td>
+            <td>0.8956</td>
+            <td>0.9723</td>
+          </tr>
+          <tr>
+            <td>Decision Tree</td>
+            <td>0.8872</td>
+            <td>0.9062</td>
+            <td>0.8882</td>
+            <td>0.8750</td>
+            <td>0.8816</td>
+            <td>0.9197</td>
+          </tr>
+          <tr>
+            <td>Multinomial Naive Bayes</td>
+            <td>0.8500</td>
+            <td>0.8658</td>
+            <td>0.7611</td>
+            <td><b>0.9673</b></td>
+            <td>0.8519</td>
+            <td>0.9691</td>
+          </tr>
+          <tr>
+            <td>Gaussian Naive Bayes</td>
+            <td>0.8102</td>
+            <td>0.8207</td>
+            <td>0.7024</td>
+            <td>0.9554</td>
+            <td>0.8096</td>
+            <td>0.9398</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="figures/roc_curves.png" alt="ROC Curves" />
+      <figcaption>Fig. 5. ROC curves for all seven tuned classifiers on the stratified 20% test set.</figcaption>
+    </figure>
+
+    <figure class="span-all">
+      <img src="figures/confusion_matrices.png" alt="Confusion Matrices" />
+      <figcaption>Fig. 6. Test-set confusion matrices comparing Random Forest, Gradient Boosting, Logistic Regression, and Multinomial Naive Bayes.</figcaption>
+    </figure>
+
+    <p>As shown in Figs. 5 and 6, Random Forest, Gradient Boosting, and Logistic Regression each produce only <b>24 false positives</b> out of 506 ham emails, whereas Multinomial Naive Bayes and Gaussian Naive Bayes produce <b>102</b> and <b>136 false positives</b>, respectively&mdash;confirming why Naive Bayes alone is unsuitable when false positives are costly.</p>
+
+    <h3>B. Feature Importance and Interpretability</h3>
+    <p class="no-indent">Fig. 7 contrasts Random Forest Gini importances with Logistic Regression standardized coefficients. Random Forest relies most heavily on <span class="mono">char_freq_!</span> (0.1143), <span class="mono">word_freq_free</span> (0.0849), <span class="mono">capital_run_length_average</span> (0.0799), <span class="mono">char_freq_$</span> (0.0795), and <span class="mono">word_freq_remove</span> (0.0718). Logistic Regression highlights strong negative (ham) weights for <span class="mono">word_freq_george</span> (&minus;3.730), <span class="mono">word_freq_hp</span> (&minus;2.734), and <span class="mono">word_freq_edu</span> (&minus;1.423), paired with strong positive (spam) weights for <span class="mono">char_freq_$</span> (+0.955) and <span class="mono">word_freq_remove</span> (+0.920).</p>
+
+    <figure class="span-all">
+      <img src="figures/feature_importance.png" alt="Feature Importance" />
+      <figcaption>Fig. 7. Top 12 Random Forest Gini feature importances (left) and top 12 Logistic Regression standardized coefficients (right).</figcaption>
+    </figure>
+
+    <h2>VI. Discussion</h2>
+    <h3>A. ML vs. LLM Comparison</h3>
+    <p class="no-indent">Pairing a Random Forest classifier with an NVIDIA NIM LLM agent combines complementary strengths. Classical ML executes in milliseconds with reproducible, well-calibrated probabilities, but is restricted to 57 fixed lexical statistics and cannot detect novel social-engineering phrasing that avoids classic trigger words. Conversely, the LLM second opinion evaluates semantic intent holistically across raw text while remaining anchored to verified tool outputs via Pydantic validation.</p>
+
+    <h3>B. Limitations and Temporal Domain Drift</h3>
+    <p class="no-indent">Inspecting Logistic Regression coefficients exposes a key limitation of UCI Spambase: its strongest ham indicators (<span class="mono">word_freq_george</span> and <span class="mono">word_freq_hp</span>) reflect 1999 Hewlett-Packard Labs correspondence. Contemporary legitimate emails lack these legacy tokens, which can raise baseline ML spam scores on modern phrasing&mdash;reinforcing the value of displaying both the ML probability and the LLM second opinion side by side.</p>
+
+    <h2>VII. Conclusion &amp; Future Work</h2>
+    <p class="no-indent">We delivered an agentic spam email detection system integrating a deduplicated, properly attributed UCI Spambase pipeline, a 57-feature raw-text extractor, Pydantic v2 validation, a 26-test Pytest suite, a three-tab Streamlit dashboard, and an NVIDIA NIM tool-calling explanation agent. Random Forest achieved 94.06% accuracy, 0.9281 spam precision, 0.9254 F1, and 0.9888 ROC-AUC. Future work includes benchmarking ML-vs-LLM agreement rates on modern phishing corpora and combining dense semantic embeddings with the 57 lexical signals.</p>
+
+    <h2>References</h2>
+    <ol class="references">
+      <li>[1] M. Hopkins, E. Reeber, G. Forman, and J. Suermondt, &ldquo;Spambase Dataset,&rdquo; UCI Machine Learning Repository, Hewlett-Packard Labs, Palo Alto, CA, 1999.</li>
+      <li>[2] L. Breiman, &ldquo;Random Forests,&rdquo; <i>Machine Learning</i>, vol. 45, no. 1, pp. 5&ndash;32, 2001.</li>
+      <li>[3] J. H. Friedman, &ldquo;Greedy Function Approximation: A Gradient Boosting Machine,&rdquo; <i>Annals of Statistics</i>, vol. 29, no. 5, pp. 1189&ndash;1232, 2001.</li>
+      <li>[4] F. Pedregosa et al., &ldquo;Scikit-learn: Machine Learning in Python,&rdquo; <i>J. Mach. Learn. Res.</i>, vol. 12, pp. 2825&ndash;2830, 2011.</li>
+      <li>[5] T. S. Guzella and W. M. Caminhas, &ldquo;A Review of Machine Learning Approaches to Spam Filtering,&rdquo; <i>Expert Systems with Applications</i>, vol. 36, no. 7, pp. 10206&ndash;10222, 2009.</li>
+      <li>[6] E. G. Dada et al., &ldquo;Machine Learning for Email Spam Filtering: Review, Approaches and Open Research Problems,&rdquo; <i>Heliyon</i>, vol. 5, no. 6, p. e01802, 2019.</li>
+      <li>[7] A. Dubey et al., &ldquo;The Llama 3 Herd of Models,&rdquo; <i>arXiv preprint arXiv:2407.21783</i>, 2024.</li>
+      <li>[8] S. Yao et al., &ldquo;ReAct: Synergizing Reasoning and Acting in Language Models,&rdquo; in <i>Proc. ICLR</i>, 2023.</li>
+    </ol>
+  </div>
+</body>
+</html>

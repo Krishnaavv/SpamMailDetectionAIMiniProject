@@ -181,9 +181,27 @@ class PredictionResult(BaseModel):
     spam_probability: float = Field(..., ge=0.0, le=1.0)
     ham_probability: float = Field(..., ge=0.0, le=1.0)
     confidence: float = Field(..., ge=0.0, le=1.0)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
     model_name: str
     top_contributing_features: list[FeatureContribution] = Field(default_factory=list)
     features: dict[str, float] = Field(default_factory=dict)
+
+
+class EmailSecuritySignals(BaseModel):
+    """Structured header, attachment, and URL security signals from raw or .eml emails."""
+
+    is_eml: bool = False
+    subject: str | None = None
+    sender: str | None = None
+    reply_to: str | None = None
+    from_reply_to_mismatch: bool = False
+    has_html: bool = False
+    has_attachments: bool = False
+    attachment_names: list[str] = Field(default_factory=list)
+    urls_found: int = Field(0, ge=0)
+    defanged_urls: list[str] = Field(default_factory=list)
+    suspicious_urls: list[str] = Field(default_factory=list)
+    risk_flags: list[str] = Field(default_factory=list)
 
 
 class AgentAnalysisResponse(BaseModel):
@@ -200,6 +218,7 @@ class AgentAnalysisResponse(BaseModel):
     agrees_with_ml: bool
     model_used: str
     used_fallback: bool = False
+    fallback_reason: str | None = None
 
 
 class FollowUpResponse(BaseModel):
@@ -209,3 +228,115 @@ class FollowUpResponse(BaseModel):
     referenced_features: list[str] = Field(default_factory=list)
     model_used: str
     used_fallback: bool = False
+
+
+class ModernRiskAssessment(BaseModel):
+    """Modern phishing/scam heuristic score complementing 1999 UCI Spambase ML."""
+
+    modern_risk_score: float = Field(..., ge=0.0, le=1.0)
+    combined_risk_score: float = Field(..., ge=0.0, le=1.0)
+    risk_tier: Literal["Safe", "Suspicious", "High Risk"]
+    matched_categories: list[str] = Field(default_factory=list)
+    matched_phrases: list[str] = Field(default_factory=list)
+    obfuscation_detected: bool = False
+
+
+class BatchEmailItem(BaseModel):
+    """Single input item for batch email scanning."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    id: str = Field(..., min_length=1, max_length=256)
+    text: str = Field(..., min_length=1, max_length=200_000)
+
+
+class BatchEmailResult(BaseModel):
+    """Per-email classification and risk audit entry in a batch scan."""
+
+    id: str
+    ml_label: Literal["spam", "ham"]
+    spam_probability: float = Field(..., ge=0.0, le=1.0)
+    modern_risk_score: float = Field(..., ge=0.0, le=1.0)
+    combined_risk_score: float = Field(..., ge=0.0, le=1.0)
+    risk_tier: Literal["Safe", "Suspicious", "High Risk"]
+    urls_found: int = Field(0, ge=0)
+    risk_flags_count: int = Field(0, ge=0)
+    top_signal: str = ""
+    excerpt: str = ""
+
+
+class BatchScanSummary(BaseModel):
+    """Aggregated summary of a batch email scan."""
+
+    total_scanned: int = Field(..., ge=0)
+    spam_count: int = Field(..., ge=0)
+    ham_count: int = Field(..., ge=0)
+    high_risk_count: int = Field(..., ge=0)
+    suspicious_count: int = Field(..., ge=0)
+    safe_count: int = Field(..., ge=0)
+    avg_spam_probability: float = Field(..., ge=0.0, le=1.0)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+    results: list[BatchEmailResult] = Field(default_factory=list)
+
+
+class PredictRequest(BaseModel):
+    """REST API payload for /predict."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(..., min_length=1, max_length=200_000)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+
+
+class AnalyzeRequest(BaseModel):
+    """REST API payload for /analyze."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(..., min_length=1, max_length=200_000)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+    nim_model: str | None = None
+
+
+class BatchScanRequest(BaseModel):
+    """REST API payload for /batch."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    emails: list[BatchEmailItem] = Field(..., min_length=1, max_length=500)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+
+
+class FeedbackEntry(BaseModel):
+    """Human-in-the-loop verdict feedback record."""
+
+    timestamp_utc: str
+    feedback_type: Literal["confirm", "false_positive", "false_negative"]
+    ml_label: Literal["spam", "ham"]
+    spam_probability: float = Field(..., ge=0.0, le=1.0)
+    threshold: float = Field(..., ge=0.0, le=1.0)
+    risk_tier: Literal["Safe", "Suspicious", "High Risk"]
+    email_sha256: str
+    excerpt: str
+
+
+class NLPTokenContribution(BaseModel):
+    """Single TF-IDF n-gram token contribution for an email."""
+
+    token: str
+    tfidf_weight: float
+    contribution: float
+    direction: Literal["spam", "ham"]
+
+
+class NLPPredictionResult(BaseModel):
+    """Structured TF-IDF NLP classifier prediction output."""
+
+    label: Literal["spam", "ham"]
+    is_spam: bool
+    spam_probability: float = Field(..., ge=0.0, le=1.0)
+    ham_probability: float = Field(..., ge=0.0, le=1.0)
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+    model_name: str
+    top_tokens: list[NLPTokenContribution] = Field(default_factory=list)
